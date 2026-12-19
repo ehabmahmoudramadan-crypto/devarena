@@ -556,3 +556,36 @@ table.plain td.num { font-family: var(--font-mono); text-align: right; font-vari
   .board-row .num:last-child { display: none; }
   .editor-wrap { min-height: 260px; }
 }
+
+/* phone widths: nothing may scroll sideways */
+@media (max-width: 640px) {
+  html, body { overflow-x: hidden; }
+  .bar { overflow: hidden; }
+  .tabs { flex: 1; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs button { flex: none; }
+  .logo b { font-size: 15px; }
+  .problem p { overflow-wrap: anywhere; }
+  .problem .sig { max-width: 100%; overflow-x: auto; white-space: nowrap; }
+  .work > section { min-width: 0; }
+  .pane-bar { flex-wrap: wrap; gap: 8px; }
+  .page .lead, .problem p { font-size: 13px; }
+  table.plain { display: block; overflow-x: auto; }
+}
+
+@media (max-width: 640px) {
+  .pane-bar { flex-wrap: wrap; row-gap: 8px; }
+  .pane-bar .btn-run { order: -1; flex: 1 0 100%; }
+  .pane-bar .spacer { display: none; }
+  .pane-bar .btn { flex: 1 1 auto; }
+}
+
+/* On narrow screens the two panes stack and the page scrolls as a whole, so a
+   pane bar can never be clipped out of its section. */
+@media (max-width: 1080px) {
+  .main { overflow-y: auto; }
+  .work { display: flex; flex-direction: column; flex: none; min-height: 0; }
+  .work > section { flex: none; }
+  .editor-wrap { height: 300px; flex: none; }
+  .problem { flex: none; }
+}
