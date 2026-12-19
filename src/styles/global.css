@@ -589,3 +589,18 @@ table.plain td.num { font-family: var(--font-mono); text-align: right; font-vari
   .editor-wrap { height: 300px; flex: none; }
   .problem { flex: none; }
 }
+
+/* the header must fit at 390 without a clipped tab label */
+@media (max-width: 640px) {
+  .logo b { display: none; }
+  .tabs { flex: 0 1 auto; }
+  .tabs button { font-size: 11px; padding: 6px 8px; }
+  .bar { gap: 6px; }
+  .side-toggle { font-size: 11px; padding: 0 9px; }
+}
+
+@media (max-width: 400px) {
+  .tabs button { font-size: 10.5px; padding: 6px 6px; letter-spacing: 0; }
+  .side-toggle { font-size: 10.5px; padding: 0 8px; }
+  .bar { gap: 4px; padding: 0 8px; }
+}
