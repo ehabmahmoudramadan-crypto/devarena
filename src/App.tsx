@@ -4,6 +4,7 @@ import { CHALLENGES } from './lib/challenges';
 import { measureReliability, runChallenge } from './lib/sandbox';
 import { leaderboard, trackStats, challengePoints } from './lib/scoring';
 import { download, loadState, saveState, uid } from './lib/storage';
+import { useCountUp } from './lib/useCountUp';
 
 type View = 'arena' | 'board' | 'admin' | 'analytics';
 
@@ -72,6 +73,7 @@ export default function App() {
   const [reliability, setReliability] = useState<{ times: number[]; passed: boolean[] } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const [storageError, setStorageError] = useState<string | null>(null);
+  const [sideOpen, setSideOpen] = useState(false);
 
   const challenge = CHALLENGES.find((c) => c.id === activeId) ?? CHALLENGES[0];
   const code = codeByChallenge[challenge.id] ?? challenge.starter;
@@ -132,6 +134,7 @@ export default function App() {
     setView('analytics');
   }, [code, challenge]);
 
+  const shownScore = useCountUp(result?.score ?? 0);
   const board = leaderboard(sampleLoaded ? [...SAMPLE_COHORT, ...submissions] : submissions);
   const stats = trackStats(submissions);
 
@@ -158,6 +161,16 @@ export default function App() {
           <span className="tag">judged locally</span>
         </div>
 
+        <button
+          type="button"
+          className="side-toggle"
+          onClick={() => setSideOpen((open) => !open)}
+          aria-expanded={sideOpen}
+          aria-controls="challenge-list"
+        >
+          Challenges
+        </button>
+
         <nav className="tabs" aria-label="Views">
           {VIEWS.map((item) => (
             <button key={item.id} type="button" aria-current={view === item.id} onClick={() => setView(item.id)}>
@@ -177,7 +190,7 @@ export default function App() {
       </header>
 
       <div className="body">
-        <aside className="side">
+        <aside id="challenge-list" className={`side ${sideOpen ? 'open' : ''}`}>
           <div className="side-head">
             <h2>Challenge set</h2>
             <span className="eyebrow">{CHALLENGES.length} problems · javascript</span>
@@ -214,8 +227,11 @@ export default function App() {
             </div>
           </div>
         </aside>
+        {sideOpen ? (
+          <button type="button" className="side-scrim" aria-label="Close challenge list" onClick={() => setSideOpen(false)} />
+        ) : null}
 
-        <main className="main">
+        <main className="main view-enter" key={view}>
           {view === 'arena' ? (
             <>
               <div className="problem">
@@ -328,7 +344,7 @@ export default function App() {
                     <>
                       <div className={`score-hero ${result.failed + result.timedOut === 0 ? 'pass' : 'fail'}`}>
                         <div className="big">
-                          {result.score}
+                          {shownScore}
                           <span>/{result.maxScore}</span>
                         </div>
                         <div className="facts">
